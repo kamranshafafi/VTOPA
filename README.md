@@ -22,7 +22,7 @@ Three stages, each usable on its own.
 positions, and detects rooftops. Building heights are estimated from shadow geometry. The result is
 a machine-readable map of users and obstacles.
 
-**Place the asset.** Particle swarm optimisation searches candidate positions, keeping only those
+**Place the asset.** Particle swarm optimization searches candidate positions, keeping only those
 with line of sight to the required number of users given the building geometry just derived.
 
 **Measure it.** The chosen position is evaluated in ns-3.38 as a working network, with per-user
@@ -133,7 +133,7 @@ cd ns-3-dev/                    # with ns-3_Evaluation/ in scratch/uav-dynamican
 
 ## Stack
 
-Python, YOLOv8, OpenCV, Roboflow, NumPy, particle swarm optimisation, ns-3.38, C++.
+Python, YOLOv8, OpenCV, Roboflow, NumPy, particle swarm optimization, ns-3.38, C++.
 
 ## Reference
 
