@@ -1,52 +1,45 @@
-# VTOPA: Vision-Aided Traffic- and Obstacle-Aware UAV Positioning
+# VTOPA — from a satellite image to a placement decision
 
-Code for the paper
+Reads an environment it has never seen from satellite imagery, works out where the users and the
+obstacles are, decides where to place an aerial asset, and then measures what that placement
+actually delivers. End to end, with no hand-specified map.
 
-> K. Shafafi, M. Ricardo, and R. Campos, "Autonomous Vision-Aided UAV Positioning for Obstacle-Aware Wireless Connectivity," *IEEE Open Journal of Vehicular Technology*, vol. 7, pp. 857–870, 2026, doi: [10.1109/OJVT.2026.3668803](https://doi.org/10.1109/OJVT.2026.3668803).
+## The problem
 
-It is also Chapter 4 of the Ph.D. thesis of K. Shafafi (University of Porto). Release `v1.0` is the version cited in the thesis.
+Placement methods normally assume you already have the environment: where users are, where buildings
+stand, how tall they are. In a new location — after an incident, at a temporary site, in a city
+nobody has surveyed — you do not have that, and surveying it takes longer than the deployment is
+worth.
 
-## Overview
+If the environment can be read from imagery that already exists, the placement decision becomes
+possible on arrival rather than after a survey.
 
-**VTOPA** (Vision-Aided Traffic- and Obstacle-Aware Positioning Algorithm) is a research framework for analyzing and optimizing UAV-based wireless communication systems in urban environments. The project provides an end-to-end pipeline from satellite imagery analysis to network performance evaluation, integrating computer vision, optimization algorithms, and network simulation capabilities.
+## Approach
 
-## Project Architecture
+Three stages, each usable on its own.
 
-```
-VTOPA/
-├── UE_detect/                    # Vehicle detection and environment mapping
-├── PSO_Positioning/              # UAV positioning optimization
-├── ns-3_Evaluation/              # Network performance simulation
-└── README.md                     # This file
-```
+**Detect the environment.** YOLOv8 finds vehicles in satellite imagery to stand in for user
+positions, and detects rooftops. Building heights are estimated from shadow geometry. The result is
+a machine-readable map of users and obstacles.
 
-## Complete Workflow
+**Place the asset.** Particle swarm optimisation searches candidate positions, keeping only those
+with line of sight to the required number of users given the building geometry just derived.
 
-```mermaid
-graph TD
-    A[Satellite Images] --> B[UE_detect]
-    B --> C[Vehicle Detection]
-    B --> D[Building Mapping]
-    B --> E[Height Calculation]
-    C --> F[Input.json]
-    D --> F
-    E --> F
-    
-    F --> G[PSO_Positioning]
-    G --> H[Joint Area Calculation]
-    G --> I[LoS Analysis]
-    G --> J[PSO Optimization]
-    H --> K[pso.json]
-    I --> K
-    J --> L[pso_results.json]
-    
-    F --> M[ns-3_Evaluation]
-    L --> M
-    M --> N[Network Simulation]
-    M --> O[Performance Metrics]
-    N --> P[Flow Monitor Results]
-    O --> P
-```
+**Measure it.** The chosen position is evaluated in ns-3.38 as a working network, with per-user
+throughput and flow statistics, so the prediction can be checked against delivered performance.
+
+## Results
+
+Each stage writes its output as JSON, so a run can be inspected at every step: detected users and
+buildings, the candidate regions, the positions found with their line-of-sight counts and mean
+distances, and the final network measurements. Scenarios vary user density, building layout and
+service requirements.
+
+Related work in this repository family: [TOPA](https://github.com/kamranshafafi/TOPA) solves the
+same placement analytically with a hand-specified obstacle;
+[EMTAD](https://github.com/kamranshafafi/EMTAD) decides how many assets are needed;
+[TAPRA](https://github.com/kamranshafafi/TAPRA) adds moving users and repeated decisions under a
+deadline.
 
 ---
 
@@ -60,7 +53,7 @@ Each stage has its own documentation:
 | 2 | [`PSO_Positioning/`](PSO_Positioning) | UAV position search with particle swarm optimization under line-of-sight constraints |
 | 3 | [`ns-3_Evaluation/`](ns-3_Evaluation) | Packet-level throughput evaluation of the resulting positions in ns-3 |
 
-## Complete Pipeline Execution
+## Running it
 
 ### Phase 1: Environment Preparation (UE_detect)
 ```bash
@@ -138,21 +131,14 @@ cd ns-3-dev/                    # with ns-3_Evaluation/ in scratch/uav-dynamican
    - Check compiler compatibility
    - Update NS-3 to supported version
 
-## Citation
+## Stack
 
-If you use this code, please cite:
+Python, YOLOv8, OpenCV, Roboflow, NumPy, particle swarm optimisation, ns-3.38, C++.
 
-```bibtex
-@article{shafafi2026vtopa,
-  author  = {Shafafi, Kamran and Ricardo, Manuel and Campos, Rui},
-  journal = {IEEE Open Journal of Vehicular Technology},
-  title   = {Autonomous Vision-Aided UAV Positioning for Obstacle-Aware Wireless Connectivity},
-  year    = {2026},
-  volume  = {7},
-  pages   = {857--870},
-  doi     = {10.1109/OJVT.2026.3668803}
-}
-```
+## Reference
+
+The method is published, peer-reviewed, in *IEEE Open Journal of Vehicular Technology*
+([DOI](https://doi.org/10.1109/OJVT.2026.3668803)).
 
 ## License
 
@@ -163,4 +149,4 @@ NumPy (BSD), ns-3 (GNU GPLv2), nlohmann/json (MIT).
 
 ## Contact
 
-Kamran Shafafi, INESC TEC and Faculdade de Engenharia, Universidade do Porto — kamran.shafafi@inesctec.pt
+Kamran Shafafi — [kamranshafafi.github.io/kamranshafafi](https://kamranshafafi.github.io/kamranshafafi/)
